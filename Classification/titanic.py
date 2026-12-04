@@ -12,7 +12,6 @@ from sklearn.preprocessing import StandardScaler
 #pip install -U pandas
 
 titanic_df = pd.read_csv(Path(__file__).parent / "data" / "titanic.csv")
-wine_df = pd.read_csv(Path(__file__).parent / "data" / "wine.csv")
 #Podaję ścieżkę do baz danych (względną)
 
 titanic_df["Sex"] = titanic_df["Sex"].map({"male": 0, "female": 1})
@@ -68,3 +67,4 @@ print("=== TITANIC | SVM ===")
 print("Accuracy:", metrics.accuracy_score(y_test, y_pred))
 print(metrics.confusion_matrix(y_test, y_pred))
 print(metrics.classification_report(y_test, y_pred))
+
