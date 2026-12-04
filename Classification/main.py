@@ -3,6 +3,11 @@ from pathlib import Path
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 from sklearn import metrics
+from sklearn import svm
+from sklearn.svm import SVC
+
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 #pip install -U scikit-learn
 #pip install -U pandas
@@ -32,6 +37,10 @@ x_train, x_test, y_train, y_test = train_test_split(x,y,test_size=0.3, random_st
 #print(y_train.value_counts())
 #print(y_test.value_counts())
 
+
+
+#Decision Tree
+
 titanic_tree = DecisionTreeClassifier(max_depth=4, random_state=42)
 #Tworzenie modelu
 #Z artykułu o cukrzycy wyszło że głębokość 4 jest najskuteczniejsza :>
@@ -47,3 +56,16 @@ print(metrics.confusion_matrix(y_test, y_pred))
 print(metrics.classification_report(y_test, y_pred))
 
 
+
+#SVM
+titanic_svm = make_pipeline(StandardScaler(), SVC(kernel="rbf"))
+#Tworzy model ze zeskalowaną wartością oraz kernelem rbf (zakrzywiona granica)
+titanic_svm.fit(x_train, y_train)
+#Przekazanie danych pasażerów treningowych (wraz z wynikiem Embarked)
+y_pred = titanic_svm.predict(x_test)
+#Przekazanie danych pasażerów testowych (Bez wyniku Embarked)
+
+print("=== TITANIC | SVM ===")
+print("Accuracy:", metrics.accuracy_score(y_test, y_pred))
+print(metrics.confusion_matrix(y_test, y_pred))
+print(metrics.classification_report(y_test, y_pred))
