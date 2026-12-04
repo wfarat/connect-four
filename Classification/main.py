@@ -3,7 +3,6 @@ from pathlib import Path
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 from sklearn import metrics
-from sklearn import svm
 from sklearn.svm import SVC
 
 from sklearn.pipeline import make_pipeline
@@ -61,9 +60,9 @@ print(metrics.classification_report(y_test, y_pred))
 titanic_svm = make_pipeline(StandardScaler(), SVC(kernel="rbf"))
 #Tworzy model ze zeskalowaną wartością oraz kernelem rbf (zakrzywiona granica)
 titanic_svm.fit(x_train, y_train)
-#Przekazanie danych pasażerów treningowych (wraz z wynikiem Embarked)
+#Przekazanie danych pasażerów treningowych (wraz z wynikiem survived)
 y_pred = titanic_svm.predict(x_test)
-#Przekazanie danych pasażerów testowych (Bez wyniku Embarked)
+#Przekazanie danych pasażerów testowych (Bez wyniku survived)
 
 print("=== TITANIC | SVM ===")
 print("Accuracy:", metrics.accuracy_score(y_test, y_pred))
