@@ -4,12 +4,15 @@ from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 from sklearn import metrics
 from sklearn.svm import SVC
+import matplotlib.pyplot as plt
+from sklearn.tree import plot_tree
 
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 #pip install -U scikit-learn
 #pip install -U pandas
+#pip install -U matplotlib
 
 titanic_df = pd.read_csv(Path(__file__).parent / "data" / "titanic.csv")
 #Podaję ścieżkę do baz danych (względną)
@@ -68,3 +71,55 @@ print("Accuracy:", metrics.accuracy_score(y_test, y_pred))
 print(metrics.confusion_matrix(y_test, y_pred))
 print(metrics.classification_report(y_test, y_pred))
 
+
+
+#Wizalizacja danych
+plt.figure(figsize=(8,5))
+plt.scatter(titanic_df["Age"], titanic_df["Fare"], c=titanic_df["Survived"], cmap="coolwarm", alpha=0.6)
+plt.xlabel("Wiek")
+plt.ylabel("Cena biletu")
+plt.title("Titanic: wiek i cena biletu (czerwony = przeżył, niebieski = zginął)")
+plt.savefig(Path(__file__).parent / "titanic_scatter.png")
+
+
+#Przykładowe dane wejściowe
+new_passengers = pd.DataFrame([
+    {"Pclass": 1, "Sex": 1, "Age": 28, "SibSp": 0, "Parch": 0, "Fare": 80.0,
+     "Embarked_C": 0, "Embarked_Q": 0, "Embarked_S": 1},
+    #Kobieta, 28 lat, 1. klasa, podróżuje sama, wsiadła w Southampton
+    {"Pclass": 3, "Sex": 0, "Age": 35, "SibSp": 0, "Parch": 0, "Fare": 8.0,
+     "Embarked_C": 0, "Embarked_Q": 0, "Embarked_S": 1},
+    #Mężczyzna, 35 lat, 3. klasa, tani bilet
+    {"Pclass": 2, "Sex": 0, "Age": 5, "SibSp": 1, "Parch": 2, "Fare": 30.0,
+     "Embarked_C": 1, "Embarked_Q": 0, "Embarked_S": 0},
+    #Chłopiec, 5 lat, 2. klasa, z rodzicami i rodzeństwem
+])
+
+tree_pred = titanic_tree.predict(new_passengers)
+svm_pred = titanic_svm.predict(new_passengers)
+
+print("=== TITANIC | Przykładowe predykcje (0 = zginął, 1 = przeżył) ===")
+print("Drzewo:", tree_pred)
+print("SVM:   ", svm_pred)
+
+
+
+#Kernele z różnymi parametrami
+kernel_configs = [
+    {"kernel": "linear", "C": 0.1},
+    {"kernel": "linear", "C": 1},
+    {"kernel": "linear", "C": 10},
+    {"kernel": "poly", "degree": 2, "C": 1},
+    {"kernel": "poly", "degree": 3, "C": 1},
+    {"kernel": "poly", "degree": 5, "C": 1},
+    {"kernel": "rbf", "gamma": 0.01, "C": 1},
+    {"kernel": "rbf", "gamma": 0.1, "C": 1},
+    {"kernel": "rbf", "gamma": 1, "C": 1},
+    {"kernel": "rbf", "gamma": 10, "C": 1},
+    {"kernel": "rbf", "gamma": "scale", "C": 0.1},
+    {"kernel": "rbf", "gamma": "scale", "C": 100},
+    {"kernel": "sigmoid", "gamma": "scale", "C": 1},]
+
+
+
+plt.show()
