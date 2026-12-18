@@ -1,10 +1,11 @@
-# Neural Networks — Tabular & Image Classification
+# Neural Networks — Tabular, Image & Audio Classification
 
-Three neural-network training pipelines built with **Scikit-learn** and **TensorFlow**:
+Four neural-network training pipelines built with **Scikit-learn** and **TensorFlow**:
 
 1. **`titanic.py`** — Tabular binary classification (passenger survival) comparing two neural-network sizes in Scikit-learn.
 2. **`cifar.py`** — RGB image classification (6 animal classes from CIFAR-10) combining Scikit-learn and TensorFlow.
 3. **`clothes.py`** — Grayscale image classification (10 clothing categories from Fashion-MNIST) combining Scikit-learn and TensorFlow.
+4. **`audio.py`** — Audio classification (10 spoken digits `0–9` from Free Spoken Digit Dataset) using 2D log-spectrograms with Scikit-learn and TensorFlow.
 
 ---
 
@@ -186,3 +187,44 @@ weighted avg       0.88      0.88      0.88     10000
 - **Overall Performance (`88.2%` test accuracy):** Even a single hidden layer (`128` ReLU neurons) with `StandardScaler` preprocessing achieves `0.882` accuracy across 10,000 test images (`10%` random baseline), because Fashion-MNIST items are centered against uniform dark backgrounds.
 - **Best-Recognized Categories (`0.94–0.98` F1):** Items with distinct silhouettes—`Trouser` (`0.98`), `Bag` (`0.97`), `Sandal` (`0.96`), `Ankle boot` (`0.96`), and `Sneaker` (`0.94`)—are separated almost effortlessly.
 - **Hardest Categories (`0.69–0.83` F1):** Upper-body garments (`Shirt` `0.69`, `Pullover` `0.80`, `Coat` `0.81`, and `T-shirt/top` `0.83`) share very similar outlines at `28 × 28` grayscale resolution without color cues, accounting for most remaining errors.
+
+---
+
+## Part 4: Spoken Digit Audio Classification (`audio.py`)
+
+### Reference
+- [Jakobovski/free-spoken-digit-dataset — A Free Audio Dataset of Spoken Digits (Audio MNIST)](https://github.com/Jakobovski/free-spoken-digit-dataset)
+
+### Methods Used
+- **Audio → 2D Log-Spectrograms:** Downloads and caches all 3,000 mono `8 kHz` `.wav` recordings (digits `0–9` spoken by 6 speakers). Normalizes peak amplitude, pads/trims each clip to a fixed 1.0-second window (`8,000` samples), and computes a `(65, 124, 1)` 2D log-magnitude spectrogram (`scipy.signal.spectrogram`), turning each sound clip into a `frequency × time` grayscale image.
+- **Scikit-learn + TensorFlow `Pipeline`:** Uses an 80/20 stratified `train_test_split` (`2,400` train / `600` test clips), flattens spectrograms (`FunctionTransformer`), standardizes frequency-time bins on training data only (`StandardScaler`), reshapes back to `(65, 124, 1)`, and trains `TensorFlowAudioClassifier` (a 3-block Keras `Conv2D` + `MaxPooling2D` + `Dropout(0.3)` CNN with stratified `EarlyStopping`).
+
+### Output
+
+```text
+Loaded 3000 audio clips | Spectrogram shape: (65, 124, 1)
+
+Test Accuracy: 0.915
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.91      0.97      0.94        60
+           1       0.98      0.78      0.87        60
+           2       0.84      0.93      0.88        60
+           3       0.87      0.88      0.88        60
+           4       0.97      0.97      0.97        60
+           5       0.89      0.97      0.93        60
+           6       0.86      0.85      0.86        60
+           7       0.98      0.92      0.95        60
+           8       0.93      0.90      0.92        60
+           9       0.95      0.98      0.97        60
+
+    accuracy                           0.92       600
+   macro avg       0.92      0.91      0.91       600
+weighted avg       0.92      0.92      0.91       600
+```
+
+### Results Summary
+- **Why Image CNNs Work for Sound (`91.5%` test accuracy):** Representing 1D audio waveforms as 2D time–frequency log-spectrograms lets 2D convolutional filters detect pitch contours, vowel formants, and consonant bursts just like edges in an image, achieving `0.915` accuracy across 10 classes (`10%` random baseline) in ~25 seconds on CPU.
+- **Per-Digit Performance:** Digits with distinctive vowel/consonant contours or two syllables—`"four"` (`0.97` F1), `"nine"` (`0.97` F1), `"seven"` (`0.95` F1), and `"zero"` (`0.94` F1)—are recognized most accurately, whereas brief single-syllable digits (`"six"` `0.86`, `"one"` `0.87`, `"two"` `0.88`, `"three"` `0.88`) account for the small remaining error rate.
