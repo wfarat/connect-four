@@ -67,6 +67,22 @@ Predicted survivors — Small (4,): 105 | Large (64, 32): 93 | Actual survivors:
 - **Direct Shift in Individual Predictions:** Changing only `hidden_layer_sizes` flipped survival predictions for **`42 / 268` (`15.7%`) test passengers**. Specifically, the larger network became more conservative on borderline survivor profiles, reducing survivor recall from `0.78` (`80 / 103` survivors found) down to `0.67` (`69 / 103`).
 - **Matching Capacity to Data:** Small tabular datasets favor compact architectures (or strong regularization), whereas high-dimensional inputs like `32 × 32 × 3` RGB images in `cifar.py` require much larger convolutional networks so the model does not **underfit**.
 
+### Comparison with Classical ML ([`Classification/titanic.py`](https://github.com/wfarat/connect-four/tree/main/Classification))
+
+Both projects evaluate on the **exact same 70/30 stratified split** (`test_size=0.3, random_state=42, stratify=y` — `268` test passengers: `165` died, `103` survived):
+
+| Approach | Model | Train Acc. | Test Acc. | Survivor Precision | Survivor Recall | Survivor F1 | Survivors Found |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Classical ML** | Decision Tree (`Gini, depth=4`) | 0.846 | 0.799 | **0.87** | 0.56 | 0.68 | `58 / 103` |
+| **Classical ML** | SVM (`RBF, default`) | — | 0.806 | 0.79 | 0.68 | 0.73 | `70 / 103` |
+| **Classical ML** | SVM (`RBF, gamma=0.1`) | 0.843 | 0.810 | — | — | 0.736 | — |
+| **Neural Network** | **Small MLP `(4,)`** | 0.843 | **0.821** | 0.76 | **0.78** | **0.77** | **`80 / 103`** |
+| **Neural Network** | Large MLP `(64, 32)` | **0.904** | 0.784 | 0.74 | 0.67 | 0.70 | `69 / 103` |
+
+- **Higher Recall & Best Overall F1 (`0.77` vs. `0.68–0.736`):** The depth-4 Decision Tree used rigid axis-aligned thresholds (such as `Age <= 3.5` on the male branch), achieving high precision (`0.87`) at the cost of missing nearly half of actual survivors (`58 / 103`, recall `0.56`). RBF SVM smoothed the decision boundary (`70 / 103`, recall `0.68`), while **`Small MLP (4,)`** combined non-linear hidden activations with engineered features (`Title`, `FamilySize`, `IsAlone`, `HasCabin`, `LogFare`) to catch **`80 / 103` survivors** (`0.821` test accuracy).
+- **Same Overfitting Pattern Across Paradigms:** Just as unconstrained Decision Trees (`max_depth=None`: `0.976` train / `0.772` test) and high-curvature SVMs (`RBF, gamma=10`: `0.918` train / `0.720` test) overfit in `Classification`, expanding the neural network to **`Large MLP (64, 32)`** (`0.904` train / `0.784` test) memorized training noise and underperformed both RBF SVM and the 4-neuron MLP.
+- **Takeaway for Tabular Data:** On small structured tables (~891 rows), neural networks do not automatically beat classical ML—an oversized MLP loses to SVM and even a shallow Decision Tree, whereas a right-sized MLP with domain feature engineering achieves the strongest balance of accuracy and survivor recall.
+
 ---
 
 ## Part 2: CIFAR-10 Animal Recognition (`cifar.py`)
